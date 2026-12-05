@@ -1,0 +1,19 @@
+{
+  "name": "Her name",
+  "moments": [
+    {
+      "image": "private-photos/moment-1.jpg",
+      "caption": "Write a caption for this memory"
+    },
+    {
+      "image": "private-photos/moment-2.jpg",
+      "caption": "Another favorite moment"
+    }
+  ],
+  "letter": [
+    "Write your first personal message here.",
+    "Add another heartfelt paragraph here.",
+    "Finish with a birthday wish just for her."
+  ],
+  "signature": "Forever yours ♥"
+}

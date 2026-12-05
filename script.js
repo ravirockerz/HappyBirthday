@@ -1,21 +1,90 @@
 const $ = (selector) => document.querySelector(selector);
+const ENCRYPTED_DATA_URL = "birthday-data.enc";
+const PBKDF2_ITERATIONS = 310000;
 
-// Add your girlfriend's name here
-const girlfriendName = "My Love";
+function decodeBase64(value) {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
 
-// Replace these image URLs with your own photos (online URLs or local files)
-const moments = [
-  { image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=85", caption: "That beautiful smile" },
-  { image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85", caption: "One of my favorite faces" },
-  { image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85", caption: "A moment worth keeping" }
-];
+async function decryptBirthdayData(password) {
+  const response = await fetch(ENCRYPTED_DATA_URL, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(response.status === 404 ? "The encrypted birthday data file is not set up yet. Follow the private setup steps in the README." : "Could not load the encrypted birthday data.");
+  }
 
-["#gfNameDisplay", "#cakeName", "#letterName"].forEach(selector => {
-  $(selector).textContent = girlfriendName;
+  const envelope = await response.json();
+  if (envelope.version !== 1 || envelope.algorithm !== "AES-256-GCM" || envelope.kdf !== "PBKDF2-SHA-256") {
+    throw new Error("This birthday data file has an unsupported format. Regenerate it with encrypt.mjs.");
+  }
+
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: decodeBase64(envelope.salt), iterations: envelope.iterations || PBKDF2_ITERATIONS, hash: "SHA-256" },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const cleartext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: decodeBase64(envelope.iv) },
+    key,
+    decodeBase64(envelope.ciphertext)
+  );
+  return JSON.parse(new TextDecoder().decode(cleartext));
+}
+
+function applyBirthdayData(data) {
+  if (!data || typeof data.name !== "string" || !Array.isArray(data.moments) || !Array.isArray(data.letter)) {
+    throw new Error("The decrypted birthday data is incomplete. Check your private JSON template.");
+  }
+  const name = data.name.trim() || "My Love";
+  ["#gfNameDisplay", "#cakeName", "#letterName"].forEach((selector) => { $(selector).textContent = name; });
+  document.title = `Happy Birthday, ${name}`;
+
+  const messageContainer = $("#letterMessages");
+  messageContainer.replaceChildren();
+  data.letter.forEach((message) => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = String(message);
+    messageContainer.appendChild(paragraph);
+  });
+  $("#letterSignature").textContent = data.signature || "Forever yours ♥";
+
+  const moments = data.moments.filter((moment) => moment && typeof moment.image === "string");
+  window.birthdayMoments = moments;
+  if (!moments.length) {
+    $("#photoPlaceholder").textContent = "Add your favorite photos to the private data file";
+  }
+}
+
+$("#unlockForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#unlockButton");
+  const status = $("#unlockStatus");
+  const password = $("#passwordInput").value;
+  button.disabled = true;
+  status.textContent = "Unlocking your surprise…";
+
+  try {
+    const data = await decryptBirthdayData(password);
+    applyBirthdayData(data);
+    $("#unlockScreen").classList.add("hidden");
+    $("#app").classList.remove("app-locked");
+    $("#app").setAttribute("aria-hidden", "false");
+    $("#app").focus();
+  } catch (error) {
+    status.textContent = error.name === "OperationError"
+      ? "That password did not unlock the surprise. Please try again."
+      : error.message || "Sorry, the birthday surprise could not be opened.";
+    $("#passwordInput").select();
+  } finally {
+    button.disabled = false;
+  }
 });
 
 function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+  document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
   $(id).classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -26,16 +95,21 @@ const balloons = [...document.querySelectorAll(".balloon")];
 let popped = 0;
 balloons.forEach((balloon, index) => {
   balloon.addEventListener("click", (event) => {
+    if (balloon.disabled || index !== popped) return;
     balloon.classList.add("popped");
-    popped++;
-    const words = balloon.dataset.word;
-    const word = document.createElement("span");
-    word.textContent = words;
-    $("#words").appendChild(word);
-    for (let i = 0; i < 5; i++) createFloatingHeart(event.clientX, event.clientY);
+    balloon.disabled = true;
+    popped += 1;
 
-    if (popped === balloons.length) {
-      $("#balloonHint").textContent = "You are one of a kind ✨";
+    const word = document.createElement("span");
+    word.textContent = balloon.dataset.word;
+    $("#words").appendChild(word);
+    for (let i = 0; i < 5; i += 1) createFloatingHeart(event.clientX, event.clientY);
+
+    if (popped < balloons.length) {
+      balloons[popped].disabled = false;
+      $("#balloonHint").textContent = `Now tap balloon ${popped + 1} 💗`;
+    } else {
+      $("#balloonHint").textContent = "You are very special ✨";
       $("#toCake").classList.remove("hidden");
     }
   });
@@ -48,10 +122,9 @@ $("#blowBtn").addEventListener("click", () => {
   $("#blowBtn").disabled = true;
   $("#blowBtn").textContent = "Your wish is on its way ✨";
   setTimeout(() => showScreen("#wishScreen"), 900);
-  setTimeout(() => {
-    $("#wishText").textContent = "May god fulfill all your wishes";
-  }, 2900);
+  setTimeout(() => { $("#wishText").textContent = "May god fulfill all your wishes"; }, 2900);
   setTimeout(() => showScreen("#bouquetScreen"), 5200);
+  setTimeout(() => startPetals(70), 5200);
 });
 
 $("#toHighlights").addEventListener("click", () => {
@@ -63,17 +136,27 @@ let momentIndex = 0;
 let momentTimer;
 function startMoments() {
   if (momentTimer) clearInterval(momentTimer);
+  const moments = window.birthdayMoments || [];
   const dots = $("#dots");
-  dots.innerHTML = "";
-  moments.forEach((_, i) => {
+  dots.replaceChildren();
+  $("#toLetter").classList.add("hidden");
+  moments.forEach((_, index) => {
     const dot = document.createElement("span");
-    dot.className = "dot" + (i === 0 ? " active" : "");
+    dot.className = `dot${index === 0 ? " active" : ""}`;
+    dot.setAttribute("aria-label", `Photo ${index + 1}`);
     dots.appendChild(dot);
   });
   momentIndex = 0;
+  if (!moments.length) {
+    $("#momentPhoto").hidden = true;
+    $("#photoPlaceholder").hidden = false;
+    $("#momentCaption").textContent = "";
+    $("#toLetter").classList.remove("hidden");
+    return;
+  }
   renderMoment();
   momentTimer = setInterval(() => {
-    momentIndex++;
+    momentIndex += 1;
     if (momentIndex < moments.length) renderMoment();
     else {
       clearInterval(momentTimer);
@@ -81,23 +164,27 @@ function startMoments() {
     }
   }, 2600);
 }
+
 function renderMoment() {
-  $("#momentPhoto").src = moments[momentIndex].image;
-  $("#momentCaption").textContent = moments[momentIndex].caption;
-  [...document.querySelectorAll(".dot")].forEach((dot, i) => dot.classList.toggle("active", i === momentIndex));
+  const moments = window.birthdayMoments || [];
+  const moment = moments[momentIndex];
+  const image = $("#momentPhoto");
+  image.src = moment.image;
+  image.alt = moment.caption ? `Memory: ${moment.caption}` : "A sweet memory";
+  image.hidden = false;
+  $("#photoPlaceholder").hidden = true;
+  $("#momentCaption").textContent = moment.caption || "";
+  [...document.querySelectorAll(".dot")].forEach((dot, index) => dot.classList.toggle("active", index === momentIndex));
 }
 
 $("#toLetter").addEventListener("click", () => showScreen("#letterScreen"));
-
 $("#letterCover").addEventListener("click", () => {
   $("#letterCover").classList.add("hidden");
   $("#letterPaper").classList.remove("hidden");
   $("#toGift").classList.remove("hidden");
   startPetals(25);
 });
-
 $("#toGift").addEventListener("click", () => showScreen("#giftScreen"));
-
 $("#giftBox").addEventListener("click", () => {
   $("#giftBox").classList.add("hidden");
   $("#giftReveal").classList.remove("hidden");
@@ -107,10 +194,10 @@ $("#giftBox").addEventListener("click", () => {
 function createFloatingHeart(x, y) {
   const heart = document.createElement("span");
   heart.className = "pop-heart";
-  heart.textContent = Math.random() > .5 ? "♥" : "💗";
-  heart.style.left = x + (Math.random() * 50 - 25) + "px";
-  heart.style.top = y + (Math.random() * 20 - 10) + "px";
-  heart.style.fontSize = (14 + Math.random() * 20) + "px";
+  heart.textContent = Math.random() > 0.5 ? "♥" : "💗";
+  heart.style.left = `${x + (Math.random() * 50 - 25)}px`;
+  heart.style.top = `${y + (Math.random() * 20 - 10)}px`;
+  heart.style.fontSize = `${14 + Math.random() * 20}px`;
   document.body.appendChild(heart);
   setTimeout(() => heart.remove(), 1000);
 }
@@ -118,16 +205,16 @@ function createFloatingHeart(x, y) {
 function startPetals(count) {
   const container = $("#petals");
   const symbols = ["🌸", "🌷", "♥", "♡", "🌺"];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count; i += 1) {
     const petal = document.createElement("span");
     petal.className = "petal";
     petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    petal.style.left = Math.random() * 100 + "vw";
-    petal.style.fontSize = (12 + Math.random() * 18) + "px";
-    petal.style.opacity = .5 + Math.random() * .5;
-    petal.style.animationDuration = (3 + Math.random() * 3) + "s";
-    petal.style.animationDelay = Math.random() * 1.5 + "s";
-    petal.style.setProperty("--drift", (Math.random() * 180 - 90) + "px");
+    petal.style.left = `${Math.random() * 100}vw`;
+    petal.style.fontSize = `${12 + Math.random() * 18}px`;
+    petal.style.opacity = String(0.5 + Math.random() * 0.5);
+    petal.style.animationDuration = `${3 + Math.random() * 3}s`;
+    petal.style.animationDelay = `${Math.random() * 1.5}s`;
+    petal.style.setProperty("--drift", `${Math.random() * 180 - 90}px`);
     container.appendChild(petal);
     setTimeout(() => petal.remove(), 6500);
   }

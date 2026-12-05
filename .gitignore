@@ -1,0 +1,10 @@
+# Keep plaintext personal data and local photos out of Git.
+birthday-data.json
+private-photos/
+
+# Dependencies and local environment files.
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store

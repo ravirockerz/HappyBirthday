@@ -3,109 +3,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Happy Birthday, My Love</title>
+  <meta name="theme-color" content="#fff5f7">
+  <title>A Birthday Surprise</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="petals"></div>
+  <section class="unlock-screen" id="unlockScreen" aria-labelledby="unlockTitle">
+    <form class="unlock-card" id="unlockForm">
+      <div class="unlock-icon" aria-hidden="true">💌</div>
+      <p class="eyebrow">A little surprise, just for you</p>
+      <h1 id="unlockTitle">A Birthday Surprise</h1>
+      <p>Enter the secret password to open your birthday surprise.</p>
+      <label class="password-label" for="passwordInput">Secret password</label>
+      <input id="passwordInput" type="password" autocomplete="current-password" required>
+      <button class="primary" id="unlockButton" type="submit">Open my surprise <span>♥</span></button>
+      <p class="unlock-status" id="unlockStatus" role="status" aria-live="polite">Your private birthday surprise is locked.</p>
+      <p class="setup-note">Setting this up? Follow the private setup steps in the <a href="README.md">README</a>.</p>
+    </form>
+  </section>
 
-  <main>
-    <section class="screen active" id="welcome">
-      <div class="heart h1">♥</div><div class="heart h2">♥</div><div class="heart h3">♥</div>
-      <p class="eyebrow">A little surprise for you</p>
-      <h1>Happy Birthday <span id="gfNameDisplay">My Love</span>! <span class="sparkle">✨</span></h1>
-      <p class="subtitle">Are you excited for what's next?</p>
-      <button class="primary" id="startBtn">Let's begin <span>→</span></button>
-    </section>
+  <div id="app" class="app-locked" aria-hidden="true">
+    <div id="petals" aria-hidden="true"></div>
+    <main>
+      <section class="screen active" id="welcome">
+        <div class="heart h1">♥</div><div class="heart h2">♥</div><div class="heart h3">♥</div>
+        <p class="eyebrow">A little surprise for you</p>
+        <h1>Happy Birthday <span id="gfNameDisplay">My Love</span>! <span class="sparkle">✨</span></h1>
+        <p class="subtitle">Are you excited for what's next?</p>
+        <button class="primary" id="startBtn">Let's begin <span>→</span></button>
+      </section>
 
-    <section class="screen" id="balloons">
-      <p class="eyebrow">Pop each balloon</p>
-      <h2>You are</h2>
-      <div class="balloon-row" id="balloonRow">
-        <button class="balloon pink" data-word="Very"><span>1</span></button>
-        <button class="balloon rose" data-word="Very"><span>2</span></button>
-        <button class="balloon peach" data-word="Special"><span>3</span></button>
-        <button class="balloon blush" data-word="Special"><span>4</span></button>
-      </div>
-      <div class="words" id="words"></div>
-      <p class="hint" id="balloonHint">Tap the balloons, one by one 💗</p>
-      <button class="primary hidden" id="toCake">Make a wish <span>→</span></button>
-    </section>
-
-    <section class="screen" id="cakeScreen">
-      <p class="eyebrow">A tiny wish, a lot of love</p>
-      <h2>Blow the candle, <span id="cakeName">My Love</span></h2>
-      <div class="cake-wrap">
-        <div class="cake">
-          <div class="flame" id="flame"></div>
-          <div class="candle"></div>
-          <div class="icing"></div>
-          <div class="cake-layer top"></div>
-          <div class="cake-layer bottom"></div>
+      <section class="screen" id="balloons">
+        <p class="eyebrow">Pop each balloon, in order</p>
+        <h2>Four balloons, one little message</h2>
+        <div class="balloon-row" id="balloonRow">
+          <button class="balloon pink" aria-label="Pop balloon 1" data-word="You"><span>1</span></button>
+          <button class="balloon rose" aria-label="Pop balloon 2" data-word="Are" disabled><span>2</span></button>
+          <button class="balloon peach" aria-label="Pop balloon 3" data-word="Very" disabled><span>3</span></button>
+          <button class="balloon blush" aria-label="Pop balloon 4" data-word="Special" disabled><span>4</span></button>
         </div>
-      </div>
-      <button class="primary" id="blowBtn">Tap to blow the candle</button>
-    </section>
+        <div class="words" id="words" aria-live="polite"></div>
+        <p class="hint" id="balloonHint">Tap balloon 1 to begin 💗</p>
+        <button class="primary hidden" id="toCake">Make a wish <span>→</span></button>
+      </section>
 
-    <section class="screen" id="wishScreen">
-      <div class="wish-card">
-        <div class="wish-icon">🌸</div>
-        <h2 id="wishText">Close your eyes &amp; make a wish</h2>
-      </div>
-    </section>
+      <section class="screen" id="cakeScreen">
+        <p class="eyebrow">A tiny wish, a lot of love</p>
+        <h2>Blow the candle, <span id="cakeName">My Love</span></h2>
+        <div class="cake-wrap" role="img" aria-label="A pink birthday cake with a lit candle">
+          <div class="cake">
+            <div class="flame" id="flame"></div>
+            <div class="candle"></div>
+            <div class="icing"></div>
+            <div class="cake-layer top"></div>
+            <div class="cake-layer bottom"></div>
+          </div>
+        </div>
+        <button class="primary" id="blowBtn">Tap to blow the candle</button>
+      </section>
 
-    <section class="screen" id="bouquetScreen">
-      <p class="eyebrow">This is for you</p>
-      <h2>A bouquet of all my love</h2>
-      <div class="bouquet" aria-label="Rose bouquet">🌹🌹🌹<br>🌹💗🌹<br>🌹🌹🌹</div>
-      <button class="primary" id="toHighlights">Your Highlights <span>→</span></button>
-    </section>
+      <section class="screen" id="wishScreen">
+        <div class="wish-card">
+          <div class="wish-icon" aria-hidden="true">🌸</div>
+          <h2 id="wishText">Close your eyes &amp; make a wish</h2>
+        </div>
+      </section>
 
-    <section class="screen" id="moments">
-      <p class="eyebrow">Us, in little moments</p>
-      <h2>Some Sweet Moments</h2>
-      <div class="photo-frame">
-        <div class="tape"></div>
-        <img id="momentPhoto" alt="Sweet memory">
-        <p id="momentCaption"></p>
-      </div>
-      <div class="dots" id="dots"></div>
-      <button class="primary hidden" id="toLetter">A message for you <span>→</span></button>
-    </section>
+      <section class="screen" id="bouquetScreen">
+        <p class="eyebrow">This is for you</p>
+        <h2>A bouquet of all my love</h2>
+        <div class="bouquet" aria-label="A bouquet of roses">🌹🌹🌹<br>🌹💗🌹<br>🌹🌹🌹</div>
+        <button class="primary" id="toHighlights">Your Highlights <span>→</span></button>
+      </section>
 
-    <section class="screen" id="letterScreen">
-      <p class="eyebrow">A little piece of my heart</p>
-      <h2>A Message from My Heart</h2>
-      <button class="letter" id="letterCover" aria-label="Open the love letter">
-        <span class="letter-heart">♥</span>
-        <span>Tap to open</span>
-      </button>
-      <article class="letter-paper hidden" id="letterPaper">
-        <p class="dear">My Dearest <span id="letterName">Love</span>,</p>
-        <p>Every moment with you feels warmer, happier, and a little more magical.</p>
-        <p>You make ordinary days unforgettable simply by being you.</p>
-        <p>May this birthday bring you everything you dream of and a lifetime of reasons to smile.</p>
-        <p class="signature">Forever yours ♥</p>
-      </article>
-      <button class="primary hidden" id="toGift">One last thing <span>→</span></button>
-    </section>
+      <section class="screen" id="moments">
+        <p class="eyebrow">Us, in little moments</p>
+        <h2>Some Sweet Moments</h2>
+        <div class="photo-frame">
+          <div class="tape" aria-hidden="true"></div>
+          <img id="momentPhoto" alt="A sweet memory" hidden>
+          <div class="photo-placeholder" id="photoPlaceholder" aria-live="polite">Our favorite little moments</div>
+          <p id="momentCaption"></p>
+        </div>
+        <div class="dots" id="dots" aria-label="Photo progress"></div>
+        <button class="primary hidden" id="toLetter">A message for you <span>→</span></button>
+      </section>
 
-    <section class="screen" id="giftScreen">
-      <p class="eyebrow">One last surprise</p>
-      <h2>Tap for your gift</h2>
-      <button class="gift-box" id="giftBox" aria-label="Open gift">🎁</button>
-      <div class="gift-reveal hidden" id="giftReveal">
-        <div class="teddies">🧸💞🧸</div>
-        <h3>Lots of love for you</h3>
-        <p>Today, tomorrow, and always ♡</p>
-      </div>
-    </section>
-  </main>
+      <section class="screen" id="letterScreen">
+        <p class="eyebrow">A little piece of my heart</p>
+        <h2>A Message from My Heart</h2>
+        <button class="letter" id="letterCover" aria-label="Open the love letter">
+          <span class="letter-heart" aria-hidden="true">♥</span>
+          <span>Tap to open</span>
+        </button>
+        <article class="letter-paper hidden" id="letterPaper" aria-label="Birthday letter">
+          <p class="dear">My Dearest <span id="letterName">Love</span>,</p>
+          <div id="letterMessages"></div>
+          <p class="signature" id="letterSignature">Forever yours ♥</p>
+        </article>
+        <button class="primary hidden" id="toGift">One last thing <span>→</span></button>
+      </section>
 
-  <script src="script.js"></script>
+      <section class="screen" id="giftScreen">
+        <p class="eyebrow">One last surprise</p>
+        <h2>Tap for your gift</h2>
+        <button class="gift-box" id="giftBox" aria-label="Open your gift">🎁</button>
+        <div class="gift-reveal hidden" id="giftReveal">
+          <div class="teddies" aria-label="Two teddy bears sharing a heart">🧸💞🧸</div>
+          <h3>Lots of love for you</h3>
+          <p>Today, tomorrow, and always ♡</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
-
