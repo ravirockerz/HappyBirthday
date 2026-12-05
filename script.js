@@ -59,7 +59,7 @@ function applyBirthdayData(data) {
 }
 
 $("#unlockForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
+  event.preventEvent();
   const button = $("#unlockButton");
   const status = $("#unlockStatus");
   const password = $("#passwordInput").value;

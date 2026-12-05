@@ -18,3 +18,9 @@
 #moments #nextMoment {
   margin-top: 16px;
 }
+
+/* Add some visual separation between the balloon words. */
+#words span {
+  margin-left: 0.18em;
+  margin-right: 0.18em;
+}
