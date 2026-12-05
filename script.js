@@ -1,6 +1,29 @@
 const $ = (selector) => document.querySelector(selector);
 const ENCRYPTED_DATA_URL = "birthday-data.enc";
 const PBKDF2_ITERATIONS = 310000;
+const COUNTDOWN_TARGET = Date.UTC(2026, 11, 6, 18, 30, 0); // 7 Dec 2026, 00:00 IST
+
+function updateCountdown() {
+  const output = $("#countdownTime");
+  const remaining = COUNTDOWN_TARGET - Date.now();
+  if (remaining <= 0) {
+    output.textContent = "The day is here! 💖";
+    return;
+  }
+
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const minutes = Math.floor((totalSeconds % 86400) / 60);
+  const seconds = totalSeconds % 60;
+  const parts = [];
+  if (days > 0) parts.push(`${days} d`);
+  if (minutes > 0) parts.push(`${minutes} min`);
+  if (seconds > 0) parts.push(`${seconds} sec`);
+  output.textContent = `${parts.join(", ")} remaining`;
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
 
 function decodeBase64(value) {
   const binary = atob(value);
@@ -121,10 +144,14 @@ $("#blowBtn").addEventListener("click", () => {
   $("#flame").classList.add("out");
   $("#blowBtn").disabled = true;
   $("#blowBtn").textContent = "Your wish is on its way ✨";
-  setTimeout(() => showScreen("#wishScreen"), 900);
-  setTimeout(() => { $("#wishText").textContent = "May god fulfill all your wishes"; }, 4900);
-  setTimeout(() => showScreen("#bouquetScreen"), 7200);
-  setTimeout(() => startPetals(70), 7200);
+  setTimeout(() => {
+    showScreen("#wishScreen");
+    setTimeout(() => { $("#wishText").textContent = "May god fulfill all your wishes"; }, 6000);
+    setTimeout(() => {
+      showScreen("#bouquetScreen");
+      startPetals(70);
+    }, 12000);
+  }, 900);
 });
 
 $("#toHighlights").addEventListener("click", () => {
