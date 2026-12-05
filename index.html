@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="moments.css">
 </head>
 <body>
   <section class="unlock-screen" id="unlockScreen" aria-labelledby="unlockTitle">
@@ -74,8 +75,8 @@
 
       <section class="screen" id="bouquetScreen">
         <p class="eyebrow">This is for you</p>
-        <h2>A bouquet of all my love</h2>
-        <div class="bouquet" aria-label="A bouquet of roses">🌹🌹🌹<br>🌹💗🌹<br>🌹🌹🌹</div>
+        <h2>A bouquet for my love</h2>
+        <div class="bouquet" aria-label="A bouquet of flowers">💐</div>
         <button class="primary" id="toHighlights">Your Highlights <span>→</span></button>
       </section>
 
@@ -86,9 +87,10 @@
           <div class="tape" aria-hidden="true"></div>
           <img id="momentPhoto" alt="A sweet memory" hidden>
           <div class="photo-placeholder" id="photoPlaceholder" aria-live="polite">Our favorite little moments</div>
-          <p id="momentCaption"></p>
         </div>
+        <p id="momentCaption"></p>
         <div class="dots" id="dots" aria-label="Photo progress"></div>
+        <button class="primary hidden" id="nextMoment" type="button">Next photo <span>→</span></button>
         <button class="primary hidden" id="toLetter">A message for you <span>→</span></button>
       </section>
 
@@ -112,7 +114,7 @@
         <h2>Tap for your gift</h2>
         <button class="gift-box" id="giftBox" aria-label="Open your gift">🎁</button>
         <div class="gift-reveal hidden" id="giftReveal">
-          <div class="teddies" aria-label="Two teddy bears sharing a heart">🧸💞🧸</div>
+          <div class="teddies" aria-label="A male and female teddy bear sharing a heart">🧸♂️💞🧸♀️</div>
           <h3>Lots of love for you</h3>
           <p>Today, tomorrow, and always ♡</p>
         </div>

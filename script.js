@@ -122,9 +122,9 @@ $("#blowBtn").addEventListener("click", () => {
   $("#blowBtn").disabled = true;
   $("#blowBtn").textContent = "Your wish is on its way ✨";
   setTimeout(() => showScreen("#wishScreen"), 900);
-  setTimeout(() => { $("#wishText").textContent = "May god fulfill all your wishes"; }, 2900);
-  setTimeout(() => showScreen("#bouquetScreen"), 5200);
-  setTimeout(() => startPetals(70), 5200);
+  setTimeout(() => { $("#wishText").textContent = "May god fulfill all your wishes"; }, 4900);
+  setTimeout(() => showScreen("#bouquetScreen"), 7200);
+  setTimeout(() => startPetals(70), 7200);
 });
 
 $("#toHighlights").addEventListener("click", () => {
@@ -133,13 +133,12 @@ $("#toHighlights").addEventListener("click", () => {
 });
 
 let momentIndex = 0;
-let momentTimer;
 function startMoments() {
-  if (momentTimer) clearInterval(momentTimer);
   const moments = window.birthdayMoments || [];
   const dots = $("#dots");
   dots.replaceChildren();
   $("#toLetter").classList.add("hidden");
+  $("#nextMoment").classList.add("hidden");
   moments.forEach((_, index) => {
     const dot = document.createElement("span");
     dot.className = `dot${index === 0 ? " active" : ""}`;
@@ -155,15 +154,20 @@ function startMoments() {
     return;
   }
   renderMoment();
-  momentTimer = setInterval(() => {
-    momentIndex += 1;
-    if (momentIndex < moments.length) renderMoment();
-    else {
-      clearInterval(momentTimer);
-      $("#toLetter").classList.remove("hidden");
-    }
-  }, 2600);
+  if (moments.length > 1) $("#nextMoment").classList.remove("hidden");
+  else $("#toLetter").classList.remove("hidden");
 }
+
+$("#nextMoment").addEventListener("click", () => {
+  const moments = window.birthdayMoments || [];
+  if (momentIndex >= moments.length - 1) return;
+  momentIndex += 1;
+  renderMoment();
+  if (momentIndex === moments.length - 1) {
+    $("#nextMoment").classList.add("hidden");
+    $("#toLetter").classList.remove("hidden");
+  }
+});
 
 function renderMoment() {
   const moments = window.birthdayMoments || [];

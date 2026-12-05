@@ -1,0 +1,20 @@
+/* Keep photo captions in a clear, dedicated row beneath the image. */
+#moments .photo-frame {
+  height: min(70vw, 430px);
+  padding: 16px;
+}
+
+#moments #momentCaption {
+  width: min(78vw, 430px);
+  min-height: 1.5em;
+  margin: 16px 0 0;
+  color: #8d5367;
+  font-family: "Dancing Script", cursive;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+#moments #nextMoment {
+  margin-top: 16px;
+}
